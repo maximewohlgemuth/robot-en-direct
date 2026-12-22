@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Robot en direct</title>
+<meta name="description" content="Un robot trade 12 cryptos en argent fictif, en direct. Joue contre lui.">
+<meta property="og:title" content="Robot en direct"><meta property="og:description" content="Un robot trade 12 cryptos en argent fictif, en direct. Joue contre lui.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
@@ -29,6 +31,12 @@ header{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;al
 .pts{display:flex;gap:6px}.pts i{height:14px;flex:1;background:var(--soft)}.pts i.o{background:var(--vif)}.dit{color:var(--mute);font-size:14px;margin-top:6px;display:block}
 .piste{position:relative;height:14px;background:linear-gradient(90deg,var(--mal) 0 33.33%,var(--ok) 33.33%)}.piste::after{content:"";position:absolute;left:var(--x);top:-7px;width:6px;height:28px;margin-left:-3px;background:var(--ink);box-shadow:0 0 0 2px var(--bg);transition:left .3s}
 #jr li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:14px 0}#jr b{font-weight:800}#jr span{color:var(--mute);grid-column:1}#jr .res{grid-column:2;grid-row:1/3;color:var(--ink)}#jr .res.plus{color:var(--ok)}#jr .res.moins{color:var(--mal)}
+#defi{background:#d5042b;color:#fff}#defi h2+p{color:#fff}#defi :focus-visible{outline-color:#fff;outline-offset:3px}#defi .plus,#defi .moins,#defi .dit,#defi .res small{color:#fff}
+#dCh{display:flex;flex-wrap:wrap;gap:8px}#dCh button{min-height:44px;padding:0 14px;border:2px solid #fff;background:none;font-weight:700}#dCh button[aria-pressed=true]{background:#fff;color:#0b0b0b}#dCh button.pris::after{content:" ●"}
+.jeu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(28px,5vw,72px);align-items:end;margin-top:26px}#dPx{font-size:clamp(34px,5vw,68px);font-variant-numeric:tabular-nums;display:block;letter-spacing:-.03em}#dNom{font-weight:800;font-size:18px;margin:0 0 6px}
+.ordre{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ordre button{min-height:84px;border:0;background:#fff;color:#0b0b0b;font-weight:900;font-stretch:125%;font-size:clamp(22px,2.6vw,34px)}.ordre button+button{background:#0b0b0b;color:#fff}.ordre button:disabled{opacity:.4;cursor:default}#dMsg{min-height:26px;margin:12px 0 0;font-weight:600}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;margin:36px 0 0;border-top:2px solid #fff;padding-top:22px}.score dt{font-weight:700}.score dd{margin:6px 0 0;font-weight:900;font-stretch:125%;font-size:clamp(26px,4.4vw,60px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.score small{display:block;font:400 15px/1.35 Archivo,Arial,sans-serif;letter-spacing:0;margin-top:8px}
+#dVerdict{font-size:clamp(18px,1.8vw,22px);line-height:1.4;margin:22px 0 0;max-width:60ch}#dl{margin-top:26px}#dl li{border-color:rgba(255,255,255,.45);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:14px 0}#dl b{font-weight:800}#dl span{grid-column:1}#dl .res{grid-column:2;grid-row:1/3}#defi .bt:disabled{opacity:.5}
 #duel{background:#ffd400;color:#0b0b0b}#duel h2+p{color:#0b0b0b}#duel .haut{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 40px;align-items:end}#rang{font-size:clamp(44px,8vw,110px);font-variant-numeric:tabular-nums;text-align:right;letter-spacing:-.04em}#rang small{display:block;font:500 16px/1.35 Archivo,Arial,sans-serif;font-stretch:100%;letter-spacing:0;margin-top:8px}
 #d{display:block;width:100%;height:clamp(260px,38vh,400px);margin-top:18px}
 #labo .bt{border-color:var(--ink)}#labo .bt.plein{background:var(--ink);color:var(--bg)}#labo .bt:disabled{opacity:.45;cursor:default}
@@ -42,7 +50,7 @@ header{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;al
 .ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 24px;margin:20px 0 0}.ch dt{color:var(--mute)}.ch dd{margin:4px 0 0;font-weight:900;font-stretch:120%;font-size:clamp(20px,2.3vw,32px);line-height:1.05;font-variant-numeric:tabular-nums}
 footer{border-top:1px solid var(--line);color:var(--mute)}footer p{max-width:78ch;margin:0 0 10px}
 @media(max-width:860px){#lab{grid-template-columns:minmax(0,1fr)}#lRes{order:-1}.ch{grid-template-columns:repeat(2,minmax(0,1fr))}#duel .haut{grid-template-columns:minmax(0,1fr)}#rang{text-align:left}}
-@media(max-width:760px){.tete{grid-template-columns:minmax(0,1fr)}.cote{text-align:left}.r{grid-template-columns:minmax(0,1fr) auto;gap:8px 16px}.r .m{grid-column:1/-1;grid-row:2}.bt{flex:1 1 100%}}
+@media(max-width:760px){.jeu{grid-template-columns:minmax(0,1fr)}.score{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.score div:last-child{grid-column:1/-1}.tete{grid-template-columns:minmax(0,1fr)}.cote{text-align:left}.r{grid-template-columns:minmax(0,1fr) auto;gap:8px 16px}.r .m{grid-column:1/-1;grid-row:2}.bt{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -52,6 +60,11 @@ footer{border-top:1px solid var(--line);color:var(--mute)}footer p{max-width:78c
 <div class="tete"><div><div id="total">…</div><p id="texte"></p></div><div class="cote"><span class="gros" id="compte">--:--</span><p id="quoi">avant la prochaine décision</p></div></div>
 <div class="bts"><button type="button" class="bt plein" id="revoir">Revoir 15 jours en 1 minute</button><button type="button" class="bt" id="pause" hidden>Pause</button></div>
 </div><div id="zone"><svg id="g" role="img" aria-label="Prix de la crypto choisie"></svg></div></section>
+<section class="band" id="defi"><div class="w"><h2 id="dTitre">Joue contre le robot</h2><p id="dIntro">Tu sens que ça va monter ? Achat. Que ça va baisser ? Vente. Le trade se ferme tout seul : stop à 2 %, objectif à 4 %, comme le robot. C’est de l’argent fictif.</p>
+<div id="dCh" role="group" aria-label="Choisir une crypto"></div>
+<div class="jeu"><div><p id="dNom"></p><span class="gros" id="dPx"></span></div><div class="ordre" id="dOrdre"><button type="button" id="dA">Achat</button><button type="button" id="dV">Vente</button></div></div><p id="dMsg" role="status"></p>
+<dl class="score" id="dScore"></dl><p id="dVerdict"></p><ul class="l" id="dl"></ul>
+<div class="bts"><button type="button" class="bt plein" id="dLien">Envoyer ma partie</button><button type="button" class="bt" id="dZero">Recommencer à zéro</button></div><p id="dNote" style="max-width:70ch;margin:14px 0 0"></p></div></section>
 <section class="band" id="duel"><div class="w"><div class="haut"><div><h2>Robot contre hasard</h2><p style="margin-bottom:0">1 000 joueurs tradent en même temps que lui : même rythme, mêmes cryptos, même stop, même objectif. Eux entrent n’importe quand. Un point, c’est un joueur. S’il ne les bat pas, sa méthode ne sert à rien.</p></div><div id="rang" class="gros"></div></div><canvas id="d" role="img" aria-label="Résultat des 1 000 joueurs au hasard et du robot"></canvas></div></section>
 <section class="band"><div class="w"><h2>Les 12 cryptos</h2><p id="aide">Le robot entre quand les 5 conditions sont réunies à la fin d’une bougie de 15 minutes. Clique sur une crypto pour voir sa courbe.</p><ul class="l" id="rows"></ul></div></section>
 <section class="band" style="padding-top:0"><div class="w"><h2>Trades fermés</h2><p id="jt"></p><ul class="l" id="jr"></ul></div></section>
@@ -61,7 +74,7 @@ footer{border-top:1px solid var(--line);color:var(--mute)}footer p{max-width:78c
 <div class="bts"><button type="button" class="bt plein" id="lSceau">Briser le scellé 2026</button><button type="button" class="bt" id="lCherche">Chercher le meilleur de 100 réglages</button><button type="button" class="bt" id="lBase">Règles du robot</button></div><p class="dit" id="lNote" style="font-size:15px;max-width:70ch"></p></div></div></div></section>
 <section class="band" id="auto" style="padding-top:0"><div class="w"><h2>Et s’il choisissait ses règles tout seul ?</h2><p>Testé. Chaque 1er du mois, il a pris le meilleur de 200 réglages sur les 6 derniers mois, puis il a tradé le mois suivant sans rien savoir de la suite.</p><svg id="ac" role="img" aria-label="Capital du robot fixe et des modes auto depuis septembre 2024" style="display:block;width:100%;height:clamp(260px,38vh,380px)"></svg><ul class="l" id="al" style="margin-top:20px"></ul></div></section>
 <footer class="band"><div class="w"><p>Argent fictif : aucun ordre n’est passé, nulle part. Prix publics de Binance, reçus en continu tant que la page est ouverte.</p><p>Le journal officiel est tenu par le robot, qui repasse sur tous les prix. Cette page applique les mêmes règles à la seconde. Si les deux diffèrent un jour, c’est le journal qui compte.</p><p>416 € par trade sur 5 000 €, sans levier. Stop à 2 %, objectif à 4 %, 0,1 % de frais.</p></div></footer>
-<script src="suivi/essai-calculs.js"></script><script src="suivi/essai-regles.js"></script><script src="suivi/labo.js"></script><script src="suivi/auto-passe.js"></script><script src="suivi/direct-donnees.js"></script>
+<script src="suivi/essai-calculs.js"></script><script src="suivi/essai-regles.js"></script><script src="suivi/defi.js"></script><script src="suivi/labo.js"></script><script src="suivi/auto-passe.js"></script><script src="suivi/direct-donnees.js"></script>
 <script>
 {
 const $ = i => document.getElementById(i), D = window.DONNEES, { REGLES, CRYPTOS, M5, U, jouer, conditions } = Essai, DEBUT = Date.parse(REGLES.debut), JOUR = 864e5;
@@ -69,7 +82,7 @@ const NOM = { btc: 'Bitcoin', eth: 'Ethereum', xrp: 'XRP', sol: 'Solana', bnb: '
 const fr = (v, n = 2) => Math.abs(v).toLocaleString('fr-FR', { minimumFractionDigits: n, maximumFractionDigits: n }), sg = (v, n = 2) => (+v.toFixed(n) > 0 ? '+' : +v.toFixed(n) < 0 ? '−' : '') + fr(v, n), px = v => v.toLocaleString('fr-FR', { minimumSignificantDigits: 5, maximumSignificantDigits: v >= 1e4 ? 7 : 5 });
 const quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), arr = v => Math.exp(U(v) * 1e-4), net = t => t.r - REGLES.frais;
 // Bougies : celles du matin, puis Binance prend la suite. Mêmes arrondis que le robot.
-const prix = {}, vrai = {}, ferme = {}; let etat = { trades: [], ouverts: [] }, choisi = 'btc', rejeu = null, dernier = 0, pret = false, fautCalcul = true;
+const prix = {}, vrai = {}, ferme = {}; let etat = { trades: [], ouverts: [] }, choisi = 'btc', rejeu = null, dernier = 0, decal = 0, pret = false, fautCalcul = true;
 for (const c of CRYPTOS) { const b = Bilan.decoder([D.base[c]]); prix[c] = { t0: b.t0, O: [...b.O], H: [...b.H], L: [...b.L], C: [...b.C], cache: {} }; vrai[c] = b.C[b.C.length - 1]; ferme[c] = true; }
 const poser = (c, t, h, l, f) => { const b = prix[c], i = (t - b.t0) / M5, n = b.C.length; if (i > n) return false; if (i < n - 2) return true; const o = b.C[i - 1], C = arr(f); b.O[i] = o; b.C[i] = C; b.H[i] = Math.max(arr(h), C, o); b.L[i] = Math.min(arr(l), C, o); return true; };
 async function rattraper(c) {
@@ -84,7 +97,7 @@ let tout = null; const rattraperTout = () => tout ??= Promise.all(CRYPTOS.map(ra
 let ws, essai = 0; function brancher() {
   ws = new WebSocket('wss://data-stream.binance.vision/stream?streams=' + CRYPTOS.map(c => c + 'usdt@kline_5m').join('/'));
   ws.onopen = () => { essai = 0; rattraperTout().catch(() => ws.close()); };
-  ws.onmessage = e => { const { s, k } = JSON.parse(e.data).data, c = s.slice(0, -4).toLowerCase(), b = prix[c]; dernier = Date.now(); if (!pret || !b || tout) return;
+  ws.onmessage = e => { const { s, k, E: heure } = JSON.parse(e.data).data, c = s.slice(0, -4).toLowerCase(), b = prix[c]; dernier = Date.now(); decal = heure - dernier; if (!pret || !b || tout) return;
     const n = b.C.length, i = (k.t - b.t0) / M5; if (i < n - 1) return; if (i > n || (i === n && !ferme[c])) { rattraperTout().catch(() => ws.close()); return; }
     if (i === n) fautCalcul = true; const v = +k.c; if (v !== vrai[c]) clignote(c, v > vrai[c]); poser(c, k.t, +k.h, +k.l, v); vrai[c] = v; ferme[c] = k.x; if (k.x || etat.ouverts.some(o => o.c === c)) fautCalcul = true; };
   ws.onclose = () => setTimeout(brancher, Math.min(30000, 2000 * 2 ** essai++)); ws.onerror = () => ws.close();
@@ -152,6 +165,43 @@ $('revoir').onclick = () => { if (rejeu) return arreter(); const P = {}, cs = {}
   bord = 20; rejeu = { P, cs, tr, foule: joueurs(P, t0 + k0 * M5), k: k0, kf: k0, n, t: t0 + k0 * M5, marche: true, h: performance.now() }; $('revoir').textContent = 'Revenir au direct'; $('pause').hidden = false; $('pause').textContent = 'Pause'; requestAnimationFrame(avancer); };
 $('pause').onclick = () => { const v = rejeu; if (!v) return; v.marche = !v.marche; v.h = performance.now(); $('pause').textContent = v.marche ? 'Pause' : 'Reprendre'; if (v.marche) requestAnimationFrame(avancer); };
 function avancer(h) { const v = rejeu; if (!v || !v.marche) return; v.kf = Math.min(v.n - 1, v.kf + Math.min(.25, Math.max(0, h - v.h) / 1000) * 72); v.h = h; const k = Math.floor(v.kf); if (k !== v.k) { v.k = k; v.t = v.P.btc.t0 + (k + 1) * M5; if (!v.fixe) { const o = v.tr.filter(t => t.te <= v.t && t.ts > v.t).pop(); if (o) choisi = o.c; } dessiner(); } if (k < v.n - 1) requestAnimationFrame(avancer); else { v.marche = false; $('pause').hidden = true; } }
+// Défi : les clics du joueur restent sur son appareil. Le lien « Envoyer ma partie » contient la liste de ses clics, et chacun recalcule tout à partir des prix publics.
+let defi = () => {};
+{
+  const CLE = 'defi-v1', AM = 'defi-prix-v1', invite = () => location.hash.startsWith('#partie='), lireLocal = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }; let garde = true; const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { garde = false; } };
+  const heure = () => Date.now() + decal, s = n => n > 1 ? 's' : '', eu = v => v / 100 * REGLES.mise, NEUFS = 50;
+  let miens = Defi.lire(lireLocal(CLE, ''), Infinity), vus = null, amorces = lireLocal(AM, {}), enCours = {}, essaye = {}, hasard = null, hasardPour = '', dernierE = null, sur = 0, avantClos = null;
+  const charger = () => { vus = invite() ? Defi.lire(location.hash.slice(8), heure()) : null; hasard = null; hasardPour = ''; avantClos = null; $('dl').dataset.k = ''; }; charger(); addEventListener('hashchange', () => { charger(); defi(); });
+  $('dCh').innerHTML = CRYPTOS.map(c => `<button type="button" data-c="${c}">${NOM[c]}</button>`).join(''); $('dCh').onclick = e => { const b = e.target.closest('button'); if (b) { choisi = b.dataset.c; if (rejeu) rejeu.fixe = true; $('dMsg').textContent = ''; dessiner(); defi(); } };
+  // Prix d'entrée et première bougie, à la seconde près. On redemande tant que la bougie de départ n'est pas finie et que le prix approche d'un seuil.
+  async function amorcer(t) {
+    const k = Defi.cle(t), a = amorces[k], n = Date.now(); if (a?.complet || enCours[k] || n < (essaye[k] || 0)) return; if (heure() < Defi.entree(t) + 1500) return;
+    if (a && heure() < Defi.finBougie(t) + 1500 && !Defi.touche(t.g, a.pe, vrai[t.c], vrai[t.c])) return;
+    enCours[k] = 1; essaye[k] = n + 2500; try { const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${t.c.toUpperCase()}USDT&interval=1s&startTime=${Defi.entree(t)}&limit=300`); if (r.ok) { const v = Defi.amorcer(t, await r.json()); if (v) { amorces[k] = v; if (!vus) ecrire(AM, amorces); } } } catch { } delete enCours[k];
+  }
+  const cliquer = g => { if ($('dA').disabled) return; const t = { c: choisi, g, s: Math.floor(heure() / 1000) }; miens.push(t); ecrire(CLE, Defi.coder(miens)); navigator.storage?.persist?.().catch(() => {}); $('dMsg').textContent = `${g > 0 ? 'Achat' : 'Vente'} ${NOM[t.c]} parti. ${garde ? '' : 'Attention : ce navigateur ne garde pas la partie. Envoie-toi le lien.'}`; defi(); };
+  $('dA').onclick = () => cliquer(1); $('dV').onclick = () => cliquer(-1);
+  $('dLien').onclick = async () => { if (vus) { location.hash = ''; return; } const u = location.href.split('#')[0] + '#partie=' + Defi.coder(miens); if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: 'Ma partie contre le robot', url: u }); } catch { } return; } try { await navigator.clipboard.writeText(u); $('dMsg').textContent = 'Lien copié. Celui qui l’ouvre voit ta partie, avec les prix en direct.'; } catch { $('dMsg').textContent = u; } };
+  $('dZero').onclick = () => { if (vus) { if (!miens.length) { miens = vus; ecrire(CLE, Defi.coder(miens)); ecrire(AM, amorces); location.hash = ''; } return; } if (Date.now() > sur) { sur = Date.now() + 5000; $('dZero').textContent = 'Sûr ? Tout effacer'; setTimeout(() => { $('dZero').textContent = 'Recommencer à zéro'; }, 5000); return; } sur = 0; miens = []; amorces = {}; ecrire(CLE, ''); ecrire(AM, {}); hasard = null; hasardPour = ''; $('dMsg').textContent = 'Partie effacée.'; $('dZero').textContent = 'Recommencer à zéro'; defi(); };
+  async function comparer(e, debut) {
+    const l = [...e.trades, ...e.ouverts.filter(o => o.pe).map(o => ({ ...o, ts: Date.now(), r: o.latent + REGLES.frais }))], k = l.length + '/' + e.trades.length + '/' + Math.floor(Date.now() / 9e5); if (e.trades.length < 10 || k === hasardPour) return; hasardPour = k;
+    const Q = {}; for (const c of CRYPTOS) Q[c] = { ...prix[c], cache: {} }; const h = await Labo.hasard(Q, l, Labo.BASE, Math.max(prix.btc.t0, Math.min(debut, Date.now() - 17 * JOUR)), Date.now()); if (hasardPour === k) { hasard = h; defi(); }
+  }
+  defi = () => {
+    const L = vus || miens, e = pret ? Defi.jouer(L, amorces, prix, c => vrai[c]) : null; for (const b of $('dCh').children) { b.setAttribute('aria-pressed', b.dataset.c === choisi); b.classList.toggle('pris', !!e?.ouverts.some(o => o.c === b.dataset.c)); }
+    $('dNom').textContent = NOM[choisi]; $('dPx').textContent = px(vrai[choisi]) + ' $'; const frais = pret && Date.now() - dernier < 10000, pris = e?.ouverts.some(o => o.c === choisi), bloque = !frais || pris || !!vus || !!rejeu || L.length >= 500; $('dA').disabled = $('dV').disabled = bloque; $('dOrdre').hidden = !!vus;
+    if (rejeu) $('dMsg').textContent = 'Reviens au direct pour jouer.'; else if ($('dMsg').textContent === 'Reviens au direct pour jouer.') $('dMsg').textContent = '';
+    $('dTitre').textContent = vus ? 'La partie contre le robot' : 'Joue contre le robot'; $('dLien').textContent = vus ? 'Jouer ma propre partie' : 'Envoyer ma partie'; $('dLien').disabled = !vus && !miens.length; $('dZero').hidden = vus ? !!miens.length : !miens.length; if (vus) $('dZero').textContent = 'Reprendre cette partie ici'; else if (Date.now() > sur) $('dZero').textContent = 'Recommencer à zéro';
+    $('dNote').textContent = vus ? 'Le lien montre les clics faits jusqu’à son envoi. Pour voir les suivants, il faut un nouveau lien.' : 'Ta partie reste sur cet appareil. Garde-la en t’envoyant le lien de temps en temps : certains téléphones effacent tout après une semaine sans visite.';
+    if (!e) return; for (const t of L) amorcer(t);
+    const debut = L.length ? Defi.entree(L[0]) : 0, moi = e.trades.reduce((a, t) => a + eu(net(t)), 0) + e.ouverts.reduce((a, o) => a + eu(o.latent), 0), rob = etat.trades.filter(t => t.te >= debut).reduce((a, t) => a + eu(net(t)), 0) + etat.ouverts.filter(o => o.te >= debut).reduce((a, o) => a + eu(o.latent), 0), nR = etat.trades.filter(t => t.te >= debut).length + etat.ouverts.filter(o => o.te >= debut).length, n = e.trades.length, g = e.trades.filter(t => t.r > 0).length, qui = vus ? 'Le joueur' : 'Toi'; if (L.length) comparer(e, debut);
+    $('dScore').innerHTML = [[qui, L.length ? sg(moi) + ' €' : '0,00 €', n ? `${n} trade${s(n)} fermé${s(n)}, ${g} gagnant${s(g)}, ${e.ouverts.length} en cours` : e.ouverts.length ? `${e.ouverts.length} trade${s(e.ouverts.length)} en cours` : 'Aucun trade pour l’instant'], ['Le robot', L.length ? sg(rob) + ' €' : '0,00 €', L.length ? `${nR} trade${s(nR)} depuis ${vus ? 'le' : 'ton'} premier clic` : 'Le duel part à ton premier clic'], ['Hasard battu', hasard && n >= 10 ? Math.floor(hasard.battus) + ' %' : '–', n >= 10 ? 'des joueurs qui cliquent au hasard, autant de fois' : `À partir de 10 trades fermés. Encore ${10 - n}.`]].map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`).join('');
+    const d = moi - rob; $('dVerdict').textContent = !L.length ? '' : n < NEUFS ? `${Math.abs(d) < .005 ? 'Égalité pour l’instant.' : d > 0 ? `${vus ? 'Le joueur mène' : 'Tu mènes'} de ${fr(d)} €.` : `Le robot mène de ${fr(d)} €.`} Encore ${NEUFS - n} trade${s(NEUFS - n)} fermé${s(NEUFS - n)} avant de parler de talent.` : hasard && hasard.battus >= 95 ? `Plus de 95 % des joueurs au hasard sont battus sur ${n} trades : ${vus ? 'il' : 'tu'} ${vus ? 'a' : 'as'} peut-être vraiment l’œil. À confirmer sur 50 trades de plus.` : `Après ${n} trades, trop de joueurs au hasard font aussi bien. Rien ne prouve que ce soit du talent.`;
+    if (!vus && avantClos !== null && n > avantClos) { const t = e.trades[n - 1]; $('dMsg').textContent = `${NOM[t.c]} : ${t.r > 0 ? 'objectif atteint, +4 %' : 'stop touché, −2 %'}.`; } avantClos = n;
+    const k = e.trades.length + '|' + e.ouverts.map(o => o.c + o.te + (o.pe ? 1 : 0)).join(); if ($('dl').dataset.k !== k) { $('dl').dataset.k = k; $('dl').innerHTML = e.ouverts.map(o => `<li><b>${o.g > 0 ? 'Achat' : 'Vente'} ${NOM[o.c]}</b><span>${o.pe ? `Entré à ${px(o.pe)} $, le ${quand(o.te)}` : 'Je confirme le prix d’entrée…'}</span><div class="res" data-o="${o.c}"></div></li>`).join('') + e.trades.slice(-20).reverse().map(t => `<li><b>${t.g > 0 ? 'Achat' : 'Vente'} ${NOM[t.c]}</b><span>${t.r > 0 ? 'Objectif atteint' : 'Stop touché'} le ${quand(t.ts)}</span><div class="res">${sg(net(t))} %<small>${sg(eu(net(t)))} €</small></div></li>`).join(''); }
+    for (const o of e.ouverts) { const q = $('dl').querySelector(`[data-o="${o.c}"]`); if (q) q.innerHTML = o.pe ? `${sg(o.latent)} %<small>${sg(eu(o.latent))} €</small>` : '…'; }
+  };
+}
 // Mode auto : résultat figé du test recherche/mode-auto.js
 {
   const Q = window.AUTO, L = [['fixe', 'Règles fixes', 'var(--ok)', 'Le robot qui tourne en ce moment. Il ne change jamais rien.'], ['auto', 'Mode auto, 6 mois', 'var(--mal)', `La recette choisie avant le test. Il court après ce qui vient de marcher, et ça ne marche déjà plus. Des règles tirées au sort chaque mois donnent ${Q?.hasard.toLocaleString('fr-FR')} €.`], ['auto12', 'Mode auto, 12 mois', 'var(--vif)', 'La meilleure de 12 recettes essayées, donc peut-être juste de la chance. Pire baisse : ' + Q?.auto12.dd + ' %, contre ' + Q?.fixe.dd + ' % pour les règles fixes.']];
@@ -192,7 +242,7 @@ function avancer(h) { const v = rejeu; if (!v || !v.marche) return; v.kf = Math.
   $('lGo').onclick = async () => { const b = $('lGo'); b.disabled = true; try { let n = 0; await Promise.all(CRYPTOS.map(c => window.HIST?.[c] || new Promise((ok, non) => { const s = document.createElement('script'); s.src = `suivi/histoire/${c}.js`; s.onload = () => { b.textContent = `Prix chargés : ${++n} sur 12`; ok(); }; s.onerror = non; document.body.append(s); }))); for (const c of CRYPTOS) { P[c] = Bilan.decoder([...HIST[c], ...(D.recent[c] || [])]); delete HIST[c]; await new Promise(r => setTimeout(r)); } $('lOuvrir').hidden = true; $('lab').hidden = false; dire('Calcul en cours…', ''); montrer(); calcul(); } catch { b.disabled = false; b.textContent = 'Prix introuvables. Réessayer'; } };
   addEventListener('resize', tracer);
 }
-const battre = () => { if (pret && fautCalcul) calculer(); if (!rejeu) dessiner(); if (pret && dernier && Date.now() - dernier > 45000) { dernier = Date.now() - 21000; ws.close(); } };
+const battre = () => { if (pret && fautCalcul) calculer(); if (!rejeu) dessiner(); defi(); if (pret && dernier && Date.now() - dernier > 45000) { dernier = Date.now() - 21000; ws.close(); } };
 window.direct = { prix, vrai, ferme, arr, couper: () => ws.close() }; // pour les contrôles
 calculer(); battre(); brancher(); setInterval(battre, 500); addEventListener('resize', dessiner);
 }

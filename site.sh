@@ -3,7 +3,7 @@
 set -e
 rm -rf _site; mkdir -p _site/suivi/histoire
 cp index.html _site/
-cp suivi/essai-calculs.js suivi/essai-regles.js suivi/labo.js suivi/auto-passe.js suivi/direct-donnees.js suivi/journal-essai.csv _site/suivi/
+cp suivi/essai-calculs.js suivi/essai-regles.js suivi/labo.js suivi/defi.js suivi/auto-passe.js suivi/direct-donnees.js suivi/journal-essai.csv _site/suivi/
 for c in btc eth xrp sol bnb doge ada link avax ltc sui trx; do
   { printf '(window.HIST ??= {}).%s = ' "$c"; cat "talent/$c.json"; echo ';'; } > "_site/suivi/histoire/$c.js"
 done
