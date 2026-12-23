@@ -1,0 +1,27 @@
+[
+ {
+  "id": "iconseil",
+  "ut": 60,
+  "marches": [
+   "btc",
+   "eth",
+   "xrp",
+   "sol",
+   "bnb",
+   "doge",
+   "ada",
+   "link",
+   "avax",
+   "ltc",
+   "sui",
+   "trx"
+  ],
+  "code": "// Le Conseil : cinq familles de robots votent, une voix chacune\nDEFPARAM CumulateOrders = true\n\nTIMEFRAME(1 day, updateonclose)\nfond = -1\nIF close > Average[50](close) THEN\n  fond = 1\nENDIF\n\nTIMEFRAME(4 hours, updateonclose)\nnuage = 0\nIF close > MAX(SenkouSpanA[9,26,52], SenkouSpanB[9,26,52]) AND DIplus[14](close) > DIminus[14](close) THEN\n  nuage = 1\nELSIF close < MIN(SenkouSpanA[9,26,52], SenkouSpanB[9,26,52]) AND DIminus[14](close) > DIplus[14](close) THEN\n  nuage = -1\nENDIF\nboussole = -1\nIF close > Supertrend[3,10] THEN\n  boussole = 1\nENDIF\nvirage = -1\nIF HullAverage[30](close) > HullAverage[30](close)[1] THEN\n  virage = 1\nENDIF\necart = close - Average[50](close)\nTIMEFRAME(default)\n\n// 1. Rupture : Bélier, Foule, Marée. La dernière cassure compte pendant 24 heures\nforce = ADX[14] > 25 OR volume > 2 * Average[20](volume)\nIF close > highest[48](high)[1] AND force THEN\n  rupture = 1\n  depuis = barindex\nELSIF close < lowest[48](low)[1] AND force THEN\n  rupture = -1\n  depuis = barindex\nELSIF barindex - depuis >= 24 THEN\n  rupture = 0\nENDIF\n\n// 2. Fond : Patient et Croisé, il faut les deux\ncroise = Average[20](close) - Average[50](close)\nvoix2 = 0\nIF fond = 1 AND croise > 0 THEN\n  voix2 = 1\nELSIF fond = -1 AND croise < 0 THEN\n  voix2 = -1\nENDIF\n\n// 3. Direction : Nuage, Boussole, Virage, à la majorité\nvoix3 = 0\nIF nuage + boussole + virage >= 2 THEN\n  voix3 = 1\nELSIF nuage + boussole + virage <= -2 THEN\n  voix3 = -1\nENDIF\n\n// 4. Élan : Surfeur\nm = MACD[12,26,9](close)\nvoix4 = 0\nIF m > 0 AND ecart > 0 THEN\n  voix4 = 1\nELSIF m < 0 AND ecart < 0 THEN\n  voix4 = -1\nENDIF\n\n// 5. Excès : Rebond et Caisse. Le dernier signal compte pendant 12 heures\nIF (lowest[8](low - BollingerDown[20](close)) <= 0 AND RSI[14](close) CROSSES OVER 35) OR MoneyFlowIndex[14] CROSSES OVER 20 THEN\n  exces = 1\n  quand = barindex\nELSIF (highest[8](high - BollingerUp[20](close)) >= 0 AND RSI[14](close) CROSSES UNDER 65) OR MoneyFlowIndex[14] CROSSES UNDER 80 THEN\n  exces = -1\n  quand = barindex\nELSIF barindex - quand >= 12 THEN\n  exces = 0\nENDIF\n\nvoix = rupture + voix2 + voix3 + voix4 + exces\n\n// Coupure : ce marché est abandonné s'il a trop perdu\nIF STRATEGYPROFIT < -104 AND NOT ONMARKET THEN\n  QUIT\nENDIF\n\nIF voix >= 3 AND voix[1] < 3 AND NOT LONGONMARKET THEN\n  BUY 1 CONTRACT AT MARKET\nELSIF voix <= -3 AND voix[1] > -3 AND NOT SHORTONMARKET THEN\n  SELLSHORT 1 CONTRACT AT MARKET\nENDIF\nIF LONGONMARKET AND voix <= 0 THEN\n  SELL AT MARKET\nENDIF\nIF SHORTONMARKET AND voix >= -0 THEN\n  EXITSHORT AT MARKET\nENDIF\n\nSET STOP %TRAILING 5\n",
+  "bib": {},
+  "mise": 416.66,
+  "nom": "Le Conseil",
+  "par": "la maison",
+  "dit": "Il fait voter les autres robots, rangés en 5 familles. Il entre quand 3 voix sont d’accord.",
+  "depuis": 1798045200000
+ }
+]
