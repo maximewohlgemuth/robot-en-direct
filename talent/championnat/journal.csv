@@ -1,3 +1,6 @@
 Robot;Marché;Sens;Entrée UTC;Prix entrée;Sortie UTC;Prix sortie;Pourquoi;Résultat;Sceau
 maree;WLFI;achat;2026-12-23 11:00;0.00680022214;2026-12-23 11:20;0.00717782255;suiveur;5.45;068113ab4d6cea5d
 maree;WLFI;achat;2026-12-23 12:00;0.00719981462;2026-12-23 12:05;0.00708086497;suiveur;-1.75;bd83d5cea9ed26f3
+surfeur;BTC;achat;2026-12-23 12:30;47372.634;2026-12-23 14:30;46425.1814;stop;-8.75;9fed3bf5e1dd6bea
+surfeur;ETH;achat;2026-12-23 12:15;1524.00955;2026-12-23 14:30;1493.52936;stop;-8.75;22facbe9e38ac99b
+surfeur;LINK;achat;2026-12-23 12:45;7.72915854;2026-12-23 14:30;7.57457537;stop;-8.75;0933f08f3f014d23
