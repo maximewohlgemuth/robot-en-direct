@@ -34,6 +34,13 @@ jobs:
           git diff --cached --quiet || { git commit -m "Passage du robot"; git push; }
       - name: Assembler le site
         run: sh site.sh
+      - name: Marchés du poste de trading
+        continue-on-error: true # si Binance ne répond pas, le robot et les 12 cryptos sont quand même en ligne
+        timeout-minutes: 4
+        run: |
+          node suivi/plus.js _site/suivi
+          git add talent/semaines
+          git diff --cached --quiet || { git commit -m "Semaine terminée"; git push; }
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
