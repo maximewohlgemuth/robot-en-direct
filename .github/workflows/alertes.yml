@@ -1,0 +1,25 @@
+name: Notifications du robot
+on:
+  schedule:
+    - cron: '4,19,34,49 * * * *' # juste après chaque bougie de 15 minutes ; GitHub peut prendre du retard
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: alertes
+  cancel-in-progress: false
+jobs:
+  alertes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            /suivi/
+            /talent/*.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node suivi/essai.js && node suivi/alertes.js robot

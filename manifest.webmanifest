@@ -1,0 +1,52 @@
+{
+ "name": "Robot en direct",
+ "short_name": "Robot",
+ "description": "Des robots tradent en argent fictif, en direct.",
+ "lang": "fr",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b0b0b",
+ "theme_color": "#4438ff",
+ "icons": [
+  {
+   "src": "icones/192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icones/512-large.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Championnat",
+   "url": "./#championnat",
+   "icons": [
+    {
+     "src": "icones/192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Poste de trading",
+   "url": "./terminal.html",
+   "icons": [
+    {
+     "src": "icones/192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}
