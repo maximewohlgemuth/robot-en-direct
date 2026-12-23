@@ -1,6 +1,6 @@
 // Appli : installation, copie des données d'un appareil à l'autre. Chargé par toutes les pages.
 const Appli = (() => {
-  const $ = i => document.getElementById(i), DONNEES = /^(poste|defi|oeil|labo)-/, LIBRES = ['nom', 'code', 'cond', 'texte', 't', 'bib']; let invite = null;
+  const $ = i => document.getElementById(i), DONNEES = /^(poste|defi|oeil|labo)-/, LIBRES = ['nom', 'code', 'cond', 'texte', 't', 'bib', 'note']; let invite = null;
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
   const installee = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, iphone = () => !android() && (/iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = () => /Android/.test(navigator.userAgent);
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; montrer(); }); addEventListener('appinstalled', () => { invite = null; montrer(); });
