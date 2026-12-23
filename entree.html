@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Robot en direct</title>
+<meta name="description" content="Entrée avec mot de passe.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4438ff">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icones/180.png"><link rel="icon" type="image/png" href="icones/192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Robot">
+<link rel="stylesheet" href="suivi/site.css?v=c61c5f5a">
+<script src="suivi/porte.js?v=c61c5f5a"></script>
+<style>
+body{margin:0;min-height:100dvh;background:var(--b);color:#fff;font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;display:grid;align-items:center;padding:32px max(24px,8vw) 22vh;overflow-x:clip}
+main{width:100%;max-width:560px;position:relative;z-index:1}
+h1{font-weight:900;font-stretch:125%;font-size:clamp(38px,8.5vw,76px);line-height:.98;letter-spacing:-.02em;margin:0 0 30px;text-wrap:balance}
+label{display:block;font-weight:700;margin-bottom:8px}
+.champ{display:flex;background:#fff;color:#0b0b0b}.champ:focus-within{outline:3px solid var(--j);outline-offset:3px}
+input{flex:1;font:inherit;font-size:19px;color:inherit;background:none;border:0;border-radius:0;padding:0 16px;height:58px;outline:0}
+.voir{flex:none;background:none;border:0;padding:0 16px;font-weight:700;font-size:15px}
+.go{margin-top:14px;width:100%;min-height:58px;background:var(--j);color:#0b0b0b;border:0;font-weight:900;font-stretch:115%;font-size:19px}.go:hover{background:#ffe04d}.go[aria-disabled=true]{opacity:.75;cursor:default}
+.voir:focus-visible,.go:focus-visible{outline:3px solid #0b0b0b;outline-offset:-5px}
+#dit{min-height:52px;margin:14px 0 0;font-weight:700}
+.bougies{position:fixed;left:0;right:0;bottom:0;width:100%;height:20vh;display:block}
+@media(max-height:560px){.bougies{display:none}body{padding-bottom:32px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Robot en direct</h1>
+<form id="f">
+<label for="m">Mot de passe</label>
+<div class="champ"><input id="m" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required aria-describedby="dit" autofocus><button class="voir" id="v" type="button" aria-pressed="false" aria-label="Afficher le mot de passe">Voir</button></div>
+<button class="go" id="g">Entrer</button>
+<p id="dit" role="status">Tu ne l’as pas ? Demande-le à la personne qui t’a envoyé le lien.</p>
+</form>
+</main>
+<svg class="bougies" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="b"></svg>
+<noscript><p>Active JavaScript pour entrer sur le site.</p></noscript>
+<script>
+const $ = i => document.getElementById(i), entrer = () => location.replace(PORTE.suite());
+if (PORTE.ouverte()) entrer();
+$('b').innerHTML = [40, 52, 46, 61, 74, 66, 58, 71, 88, 97, 85, 92, 78, 70, 83, 99, 112, 104, 121, 115, 130, 142, 128, 139, 155].map((h, i, t) => { const o = i ? t[i - 1] : 30, x = 12 + i * 48, a = Math.max(o, h), b = Math.min(o, h), p = h >= o ? '#fff' : '#0b0b0b'; return `<path d="M${x + 13} ${190 - a}V${206 - b}" stroke="${p}" stroke-width="3"/><path fill="${p}" d="M${x} ${198 - a}h26v${a - b}h-26z"/>`; }).join('');
+$('v').onclick = () => { const vu = $('m').type === 'password'; $('m').type = vu ? 'text' : 'password'; $('v').textContent = vu ? 'Cacher' : 'Voir'; $('v').setAttribute('aria-label', vu ? 'Cacher le mot de passe' : 'Afficher le mot de passe'); $('v').setAttribute('aria-pressed', vu); $('m').focus(); };
+let occupe = false;
+$('f').onsubmit = async e => {
+  e.preventDefault(); if (occupe) return; occupe = true; $('g').setAttribute('aria-disabled', true); $('g').textContent = 'Vérification…'; let non = '';
+  try { if (await PORTE.calculer($('m').value) !== PORTE.empreinte) non = 'Ce n’est pas le bon mot de passe. Réessaie.'; else if (!PORTE.garder()) non = 'Ton navigateur bloque la mémoire du site. Ouvre le lien hors navigation privée.'; else return entrer(); }
+  catch { non = 'La vérification n’a pas marché. Mets ton navigateur à jour et réessaie.'; }
+  occupe = false; $('g').removeAttribute('aria-disabled'); $('g').textContent = 'Entrer'; $('dit').textContent = non; $('m').setAttribute('aria-invalid', true); $('m').focus(); $('m').select();
+};
+</script>
+</body>
+</html>
