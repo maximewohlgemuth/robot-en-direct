@@ -2,7 +2,7 @@
 // Usage : node suivi/championnat.js _site/suivi            met à jour talent/championnat/ et écrit _site/suivi/championnat-etat.js
 //         node suivi/championnat.js DOSSIER --essai 2026-11-01T00:00Z [2026-12-01T00:00Z] FICHIER   même calcul sur le passé, n'écrit que FICHIER (contrôle)
 const fs = require('fs'), path = require('path'), crypto = require('crypto'); global.Bilan = require('./essai-calculs.js'); global.Marches = require('./marches.js'); global.Langage = require('./langage.js');
-const Banc = require('./banc.js'), Labo = require('./labo.js'), { SAISON, ROBOTS } = require('./championnat-regles.js'), M5 = 3e5, JOUR = 864e5;
+const Banc = require('./banc.js'), Labo = require('./labo.js'), { SAISON, ROBOTS } = require('./championnat-regles.js'), { bougie, U } = require('./essai-regles.js'), M5 = 3e5, JOUR = 864e5;
 const LOCAL = path.join(__dirname, '..', 'hebergement', 'talent'), T = fs.existsSync(LOCAL) ? LOCAL : path.join(__dirname, '..', 'talent'), C = path.join(T, 'championnat');
 const lire = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null, ecrire = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', t); fs.renameSync(f + '.tmp', f); }, js = f => { const t = fs.readFileSync(f, 'utf8'); return JSON.parse(t.replace(/^(\(window\.\w+ \?\?= \{\}\)|window)\.\w+ = /, '').replace(/;\s*$/, '')); };
 const sceau = (a, l) => crypto.createHash('sha256').update(a + '|' + l).digest('hex').slice(0, 16), rond = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n, UTC = t => new Date(t).toISOString().slice(0, 16).replace('T', ' ');
@@ -28,6 +28,8 @@ function saison(robots, prix, S, jusqua) {
   const fini = jusqua >= S.fin, P = fini ? couper(prix, S.fin) : prix; for (const z of L) if (!z.sorti) { const q = jouer(z.r, P, de(z.r), S.fin); Object.assign(z, fini ? solder(q, P, S.fin) : q); } return L;
 }
 // Part des joueurs au hasard battus : les mêmes trades, tous décalés ensemble à d'autres moments de la saison. Trop tôt avant 30 trades et 14 jours.
+// Les 190 derniers jours de chaque marché, depuis un lundi : de quoi faire tourner un robot en direct sans charger tout l'historique.
+function proches(OU, prix, jusqua) { const LUNDI = Date.UTC(2024, 0, 1), de = LUNDI + Math.floor((jusqua - 190 * JOUR - LUNDI) / (7 * JOUR)) * 7 * JOUR; for (const c in prix) { const b = prix[c]; if (!b) continue; const i0 = Math.max(0, Math.round((de - b.t0) / M5)), n = b.C.length; let d = '', v = ''; for (let i = i0; i < n; i++) { d += bougie(U(b.O[i]), U(b.H[i]), U(b.L[i]), U(b.C[i])); v += Marches.coderVol(b.V[i] || 0, c); } ecrire(path.join(OU, 'proche', c + '.js'), `(window.PROCHE ??= {}).${c} = ${JSON.stringify({ t: (b.t0 + i0 * M5) / 1000, p: U(b.O[i0]), d, v, ...(i0 ? {} : { tout: 1 }) })};\n`); } }
 async function battus(prix, trades, de, fin, r) {
   if (trades.length < SAISON.preuve || fin - de < 14 * JOUR) return null; fin = Math.min(fin, ...new Set(trades.map(t => t.c)).values().map(c => prix[c].t0 + prix[c].C.length * M5)); // un marché peut avoir une bougie de retard sur les autres
   const l = trades.map(t => t.raison === 'coupe' ? { ...t, raison: 'signal' } : t), o = { debut: de, fin, levier: r.levier ?? 1 };
@@ -43,6 +45,7 @@ async function principal() {
     etat.push({ id: r.id, n: s.n, g: trades.filter(t => t.eur > 0).length, eur: rond(s.total, 4), dd: rond(s.dd), pf: s.pf === Infinity ? null : rond(s.pf), hasard: h === null ? null : rond(h, 2), sorti, pts, ...(r.depuis ? { depuis: r.depuis } : {}), trades: trades.slice(-40).map(t => [t.c, t.g, t.te / 1000, t.pe, t.ts / 1000, t.ps, rond(t.eur), t.raison]), ouverts: ouverts.map(o => ({ c: o.c, g: o.g, te: o.te, pe: o.pe, sl: o.sl, tp: o.tp, eur: rond(o.eur, 4), lat: rond(o.eur * o.latent / 100, 4) })) });
   }
   const cours = {}; for (const c in prix) if (prix[c]) cours[c] = prix[c].C[prix[c].C.length - 1];
+  if (!essai) proches(OU, prix, jusqua);
   const E = { jusqua, debut: S.debut, fin: S.fin, coupes: S.coupes, barre: rond(Labo.barre(candidats)), candidats, faute, cours, invites: invites.map(({ id, nom, dit, par, ut, marches, code, mise, depuis }) => ({ id, nom, dit, par, ut, marches, code, mise, depuis })), robots: etat };
   if (essai) { ecrire(sortie, JSON.stringify({ ...E, tous: L.map(z => ({ id: z.r.id, sorti: z.sorti, trades: z.trades })) })); console.log('essai écrit'); return; }
   // Journal : chaque trade fermé est ajouté une fois, scellé par le précédent. Un trade déjà écrit n'est jamais corrigé.
