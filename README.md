@@ -18,4 +18,4 @@ Les règles sont figées depuis le 22 décembre 2026. Rien ici n'est un conseil 
 
 ## Portefeuilles en ligne
 
-`suivi/comptes.js` fait tourner les robots des portefeuilles fictifs reliés, page fermée, et envoie leurs notifications. Le calcul est le même que dans la page (`suivi/moteur.js`). Chaque portefeuille est chiffré sur l'appareil (`suivi/coffre.js`) : `talent/comptes/` ne contient que des copies illisibles.
+`suivi/comptes.js` fait tourner les robots des portefeuilles fictifs reliés, page fermée, et envoie leurs notifications. Le calcul est le même que dans la page (`suivi/moteur.js`). Chaque portefeuille est chiffré sur l'appareil (`suivi/coffre.js`) et passe par des relais Nostr (`suivi/courrier.js`) : `talent/comptes/` ne contient que des copies illisibles.

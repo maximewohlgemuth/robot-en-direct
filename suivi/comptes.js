@@ -3,7 +3,7 @@
 // Le journal du serveur est public : on n'y écrit que des nombres, jamais un titre, un montant ni un identifiant.
 const fs = require('fs'), path = require('path'), { Worker, isMainThread, workerData, parentPort } = require('worker_threads');
 global.Bilan = require('./essai-calculs.js'); global.Marches = require('./marches.js'); global.Langage = require('./langage.js');
-const Coffre = require('./coffre.js'), Moteur = require('./moteur.js'), Coupure = require('./coupure.js'), { NOM, TOUS } = Marches, { M5 } = Moteur, JOUR = 864e5, H = 36e5, LUNDI = Date.UTC(2024, 0, 1), KLINES = process.env.KLINES || 'https://data-api.binance.vision/api/v3/klines';
+const Coffre = require('./coffre.js'), Moteur = require('./moteur.js'), Coupure = require('./coupure.js'), Courrier = require('./courrier.js'), { NOM, TOUS } = Marches, { M5 } = Moteur, JOUR = 864e5, H = 36e5, LUNDI = Date.UTC(2024, 0, 1), KLINES = process.env.KLINES || 'https://data-api.binance.vision/api/v3/klines';
 const LOCAL = path.join(__dirname, '..', 'hebergement', 'talent'), C = process.env.COMPTES_DIR || path.join(fs.existsSync(LOCAL) ? LOCAL : path.join(__dirname, '..', 'talent'), 'comptes'), PLACES = 20, PAR_COMPTE = 45e3, EN_TOUT = 15e4;
 const lire = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw Error('fichier abîmé'); } }, ecrire = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', JSON.stringify(o)); fs.renameSync(f + '.tmp', f); };
 const fr = (v, n = 2) => Math.abs(v).toLocaleString('fr-FR', { minimumFractionDigits: n, maximumFractionDigits: n }), sg = (v, n = 2) => (+v.toFixed(n) > 0 ? '+' : +v.toFixed(n) < 0 ? '−' : '') + fr(v, n), px = v => v.toLocaleString('fr-FR', { minimumSignificantDigits: 5, maximumSignificantDigits: v >= 1e4 ? 7 : 5 }), eu = v => sg(v) + ' €', net = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Robot', pl = n => n > 1 ? 's' : '';
@@ -49,17 +49,19 @@ async function calculer(etat, memo, prix, t) {
 
 // ---------- Messages ----------
 function messages(evs, q, memo, etat, t) {
-  const l = [], vus = { ...(memo?.vus || {}) }, on = { trades: true, soir: true, ...(etat.enligne || {}) }; for (const c in vus) if (t - vus[c] > 21 * JOUR) delete vus[c];
+  const l = [], vus = { ...(memo?.vus || {}) }, essai = etat.enligne?.essai ?? 0, on = { trades: true, soir: true, ...(etat.enligne || {}) }; for (const c in vus) if (t - vus[c] > 21 * JOUR) delete vus[c];
   // Premier passage, ou trade trop vieux pour intéresser quelqu'un : noté sans rien envoyer.
   const neufs = evs.filter(e => !(e.cle in vus)).sort((a, b) => a.t - b.t); for (const e of neufs) vus[e.cle] = t; const dire = neufs.filter(e => e.t >= (etat.cree ?? 0) && t - e.t < JOUR && (memo || t - e.t < 2 * H) && on.trades);
   const urg = dire.filter(e => e.urgent), autres = dire.filter(e => !e.urgent), click = process.env.SITE ? process.env.SITE + 'terminal.html#solde' : undefined, FIN = '\nArgent fictif.';
   for (const e of urg) l.push({ title: e.titre, message: e.dit + FIN, priority: 4, tags: ['warning'], click });
   if (autres.length === 1) { const [e] = autres; l.push({ title: e.titre, message: e.dit + FIN, tags: [e.eur === undefined ? 'robot' : e.eur > 0 ? 'white_check_mark' : 'x'], click }); }
   else if (autres.length) { const f = autres.filter(e => e.eur !== undefined); l.push({ title: `${autres.length} mouvements${f.length ? `, ${eu(f.reduce((a, e) => a + e.eur, 0))}` : ''}`, message: autres.slice(0, 10).map(e => e.titre).join('\n') + (autres.length > 10 ? `\net ${autres.length - 10} autre${pl(autres.length - 10)}` : '') + FIN, tags: ['robot'], click }); }
+  if (!memo) l.push({ title: 'Tes robots sont en ligne', message: `${q.R.length} robot${pl(q.R.length)} suivi${pl(q.R.length)}, même page fermée. Tes notifs arriveront ici.` + FIN, tags: ['wave'], click });
+  else if (essai > (memo.essai ?? 0)) l.push({ title: 'Ça marche', message: 'C’est l’essai que tu as demandé. Tes robots écriront ici.', tags: ['wave'], click });
   // Bilan du soir : à partir de 20 h, heure de Paris, une fois par jour. Un passage en retard compte encore jusqu'à 1 h du matin.
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(t)).map(z => [z.type, z.value])), h = +p.hour; let soir = memo?.soir;
   if (h >= 20 || h < 1) { const j = h >= 20 ? `${p.year}-${p.month}-${p.day}` : new Date(Date.UTC(p.year, p.month - 1, p.day) - JOUR).toISOString().slice(0, 10); if (soir?.j !== j) { const act = q.R.length || q.enCours; if (on.soir && act && memo) { const B = q.R.filter(r => !r.faute).sort((a, b) => b.gain - a.gain), d = soir ? q.gain - soir.gain : null; l.push({ title: `Ton bilan : ${fr(q.total)} €`, message: `${d === null ? '' : `Depuis le dernier bilan : ${eu(d)}.\n`}Depuis le début : ${eu(q.gain)}.${B.length > 1 ? `\nMeilleur robot : ${B[0].nom}, ${eu(B[0].gain)}.\nMoins bon : ${B.at(-1).nom}, ${eu(B.at(-1).gain)}.` : ''}\n${q.enCours} trade${pl(q.enCours)} en cours.` + FIN, tags: ['bar_chart'], click }); } if (memo) soir = { j, gain: q.gain }; } }
-  return { l, vus, soir };
+  return { l, vus, soir, essai };
 }
 
 // ---------- Un compte dans son propre fil : un code trop long s'arrête sans bloquer les autres ----------
@@ -71,17 +73,19 @@ const enFil = (d, max) => new Promise((ok, non) => { const w = new Worker(__file
 
 async function principal() {
   const OU = process.argv[2]; if (!OU) throw Error('dossier'); if (!process.env.COMPTES_CLE) return console.log('COMPTES : pas de clé, rien à faire'); const prive = await Coffre.clePrivee(process.env.COMPTES_CLE.trim()), debut = Date.now(), F = path.join(C, 'liste.json'), liste = lire(F) ?? { comptes: [], finis: [] }; let nouveaux = 0, envoyes = 0, rates = 0, passes = 0, enleves = 0;
-  try { for (const m of await Coffre.lire(Coffre.R.accueil)) { const q = /^N1\.(\w{20})\.([\w-]{342})$/.exec(m); if (!q || liste.finis.includes(q[1]) || liste.comptes.some(c => c.id === q[1]) || liste.comptes.length >= PLACES) continue; try { if ((await Coffre.lireInscription(q[2], prive)).id !== q[1]) continue; } catch { continue; } liste.comptes.push({ id: q[1], k: q[2] }); nouveaux++; } } catch { console.log('COMPTES : inscriptions illisibles, au prochain passage'); }
-  const { envoyer } = require('./alertes.js'), L = []; for (const c of liste.comptes) { const K = await Coffre.lireInscription(c.k, prive), f = path.join(C, c.id + '.json'), a = lire(f); let memo = null; if (a?.memo) try { memo = await Coffre.desceller(K, 'memo', a.memo); } catch { } L.push({ K, f, a, memo }); }
-  const vieux = z => z.memo?.t ?? 0; for (const { K, f, a, memo } of L.sort((x, y) => vieux(x) - vieux(y))) {
+  // Un inconnu peut écrire sur les relais : il faut une clé lisible par ce serveur, et qu'elle corresponde à l'adresse qui a signé.
+  try { for (const e of await Courrier.lire({ '#t': [Courrier.R.etiquette], limit: 300 })) { const m = Coffre.lireMessage(e.content); if (!m || liste.comptes.length >= PLACES || liste.comptes.some(c => c.a === e.pubkey) || liste.finis.includes(e.pubkey)) continue; try { const K = await Coffre.developper(m.k, prive); if ((await Courrier.adresse(K.o)).pub !== e.pubkey || (await Coffre.desceller(K, 'etat', m.s)).fin) continue; liste.comptes.push({ id: K.id, a: e.pubkey, k: m.k }); nouveaux++; } catch { } } } catch { console.log('COMPTES : inscriptions illisibles, au prochain passage'); }
+  let lettres = null; if (liste.comptes.length) try { lettres = await Courrier.lire({ authors: liste.comptes.map(c => c.a) }); } catch { console.log('COMPTES : relais muets, on continue avec la dernière version'); }
+  const { envoyer } = require('./alertes.js'), L = []; for (const c of liste.comptes) { const K = await Coffre.developper(c.k, prive), f = path.join(C, c.id + '.json'), a = lire(f); let memo = null; if (a?.memo) try { memo = await Coffre.desceller(K, 'memo', a.memo); } catch { } L.push({ K, f, a, memo, adr: c.a }); }
+  const vieux = z => z.memo?.t ?? 0; for (const { K, f, a, memo, adr } of L.sort((x, y) => vieux(x) - vieux(y))) {
     const reste = EN_TOUT - (Date.now() - debut); if (reste < 5e3) { rates++; continue; }
     try {
-      let s = a?.etat ?? null, n = a?.n ?? 0, etat = null; const v = await Coffre.derniere(K, await Coffre.lire(K.boite), n).catch(() => null); if (v) { s = v.s; n = v.o.n; etat = v.o; } else if (s) etat = await Coffre.desceller(K, 'etat', s); if (!etat) continue;
-      if (etat.fin) { fs.rmSync(f, { force: true }); liste.comptes = liste.comptes.filter(c => c.id !== K.id); liste.finis.push(K.id); enleves++; continue; }
+      let s = a?.etat ?? null, n = a?.n ?? 0, etat = null; const v = await Coffre.derniere(K, (lettres ?? []).filter(e => e.pubkey === adr), n); if (v) { s = v.s; n = v.o.n; etat = v.o; } else if (s) etat = await Coffre.desceller(K, 'etat', s); if (!etat) continue;
+      if (etat.fin) { fs.rmSync(f, { force: true }); liste.comptes = liste.comptes.filter(c => c.id !== K.id); liste.finis.push(adr); enleves++; continue; }
       const t = Date.now(), pub = path.join(OU, 'comptes', K.id + '.json'); let q; try { q = await enFil({ OU: path.resolve(OU), etat, memo, t }, Math.min(PAR_COMPTE, reste)); } catch { rates++; ecrire(pub, { n, etat: s, memo: a?.memo ?? null }); if (n !== a?.n) ecrire(f, { n, etat: s, memo: a?.memo ?? null }); continue; }
       const m = messages(q.evs, q, memo, etat, t); let recu = true; try { await envoyer(K.notif, m.l, true); envoyes += m.l.length; } catch { recu = false; rates++; } // non envoyé : on le retentera
-      const suite = { t, n, total: q.total, gain: q.gain, enCours: q.enCours, R: q.R, man: q.man, vus: recu ? m.vus : memo?.vus ?? {}, soir: recu ? m.soir : memo?.soir }, o = { n, etat: s, memo: await Coffre.sceller(K, 'memo', suite) }; ecrire(pub, o); passes++;
-      if (n !== a?.n || !memo || JSON.stringify(Object.keys(suite.vus).sort()) !== JSON.stringify(Object.keys(memo.vus ?? {}).sort()) || suite.soir?.j !== memo.soir?.j) ecrire(f, o);
+      const suite = { t, n, total: q.total, gain: q.gain, enCours: q.enCours, R: q.R, man: q.man, vus: recu ? m.vus : memo?.vus ?? {}, soir: recu ? m.soir : memo?.soir, essai: recu ? m.essai : memo?.essai ?? 0 }, o = { n, etat: s, memo: await Coffre.sceller(K, 'memo', suite) }; ecrire(pub, o); passes++;
+      if (n !== a?.n || !memo || JSON.stringify(Object.keys(suite.vus).sort()) !== JSON.stringify(Object.keys(memo.vus ?? {}).sort()) || suite.soir?.j !== memo.soir?.j || suite.essai !== memo.essai) ecrire(f, o);
     } catch { rates++; }
   }
   if (nouveaux || enleves) ecrire(F, liste); console.log(`COMPTES : ${passes} à jour, ${nouveaux} nouveau${nouveaux > 1 ? 'x' : ''}, ${enleves} fermé${pl(enleves)}, ${envoyes} notification${pl(envoyes)}, ${rates} raté${pl(rates)}, ${Math.round((Date.now() - debut) / 1000)} s`);
