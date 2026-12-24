@@ -16,6 +16,8 @@ window.PORTE = { sel: 'e7e116653cb646704f9bff893c0cd782', tours: 600000, emprein
   P.calculer = async mot => { const t = new TextEncoder(), k = await crypto.subtle.importKey('raw', t.encode(mot.normalize('NFC').trim().toLowerCase()), 'PBKDF2', false, ['deriveBits']); return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: t.encode(P.sel), iterations: P.tours }, k, 256))].map(o => o.toString(16).padStart(2, '0')).join(''); };
   // On ne revient que vers une page du site, jamais vers une adresse glissée dans le lien.
   P.suite = () => { const m = /^#(terminal\.html)?(#.*)?$/.exec(location.hash); return m ? (m[1] || './') + (m[2] || '') : './'; };
+  // Déconnecté dans un autre onglet, ou page ressortie par le bouton retour : on ne laisse rien d'affiché.
+  if (page !== 'entree.html') { const garde = () => { if (!P.ouverte()) { document.documentElement.style.display = 'none'; location.reload(); } }; addEventListener('storage', garde); addEventListener('pageshow', e => { if (e.persisted) garde(); }); }
   if (page === 'entree.html' || P.prete()) return;
   document.documentElement.style.display = 'none';
   location.replace('entree.html#' + (page === 'terminal.html' ? page : '') + location.hash);

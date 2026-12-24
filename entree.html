@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#4438ff">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icones/180.png"><link rel="icon" type="image/png" href="icones/192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Robot">
-<link rel="stylesheet" href="suivi/site.css?v=068f398b">
-<script src="suivi/porte.js?v=068f398b"></script><script src="suivi/coffre.js?v=068f398b"></script><script src="suivi/courrier.js?v=068f398b"></script><script src="suivi/connexion.js?v=068f398b"></script>
+<link rel="stylesheet" href="suivi/site.css?v=68279b77">
+<script src="suivi/porte.js?v=68279b77"></script><script src="suivi/coffre.js?v=68279b77"></script><script src="suivi/courrier.js?v=68279b77"></script><script src="suivi/connexion.js?v=68279b77"></script>
 <style>
 body{margin:0;min-height:100dvh;background:var(--b);color:#fff;font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;display:grid;align-items:center;padding:32px max(24px,8vw) 22vh;overflow-x:clip}
 main{width:100%;max-width:560px;position:relative;z-index:1}
@@ -53,7 +53,8 @@ function mode(c) {
   creer = c; $('bInv').hidden = !c || dedans; $('i').required = c && !dedans; $('aM').hidden = !c; $('m').autocomplete = c ? 'new-password' : 'current-password'; $('g').textContent = c ? 'Créer mon compte' : 'Me connecter'; $('autre').textContent = c ? 'J’ai déjà un compte' : 'Première visite ? Créer mon compte'; $('tard').hidden = !dedans;
   $('intro').hidden = !(c && dedans); $('intro').textContent = 'Choisis ton nom et ton mot de passe. Tu entreras avec, sur tous tes appareils. Ton portefeuille d’ici est gardé.'; $('dit').textContent = ''; for (const x of ['i', 'n', 'm']) $(x).removeAttribute('aria-invalid');
 }
-mode(dedans); const refus = (t, x) => { $('dit').textContent = t; if (x) { $(x).setAttribute('aria-invalid', true); $(x).focus(); $(x).select(); } };
+const connu = () => { try { return Object.keys(localStorage).some(k => k.startsWith('compte-local-')); } catch { return false; } }; // un compte s'est déjà connecté ici : on propose d'abord d'y revenir
+mode(dedans && !connu()); const refus = (t, x) => { $('dit').textContent = t; if (x) { $(x).setAttribute('aria-invalid', true); $(x).focus(); $(x).select(); } };
 $('autre').onclick = () => { if (!occupe) { mode(!creer); (creer && !dedans ? $('i') : $('n')).focus(); } }; $('tard').onclick = () => { PORTE.attendre(); entrer(); };
 const invite = async s => await PORTE.calculer(s) === PORTE.empreinte;
 async function valider() {
