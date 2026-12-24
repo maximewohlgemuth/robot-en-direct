@@ -91,7 +91,8 @@ window.COMPTE = (() => {
       if (h.lk) { if (!C?.acces) { const L = await ouvrirK(O.d64(h.lk)); if (C) await poserFiche(L, h.nom); else { const non = await fonder(L, h.nom); if (non) { if (/trop gros/.test(non)) { X.rendre(); P.mot(non); } else encore(); return; } } peindre(); } X.rendre(); return; }
       const o = O.decode(h.code ?? ''); if (!o || C?.code === h.code) return X.rendre(); if (C) { X.rendre(); P.mot('Cet appareil est déjà connecté à un autre compte. Déconnecte-toi d’abord.'); return; }
       const k = await ouvrirK(o), { o: e } = await chercher(k, 0); X.rendre(); if (valide(e) && vierge()) { recu = { k, e }; return ACTIONS.relier(); }
-      onglet = 'entrer'; ouvrir(); await trouver(o, afficher($('enF')));
+      if (!valide(e)) { P.mot('Ce portefeuille n’est plus en ligne.'); return; } recu = { k, e }; vueD = 'relier'; const d = $('enD');
+      d.innerHTML = `<h2 id="enDT">Quel portefeuille garder ?</h2><p>Il y a déjà un portefeuille sur cet appareil. Pour te connecter, celui de ton compte prend sa place.</p><div class="enV"><div><h3>Ton compte</h3><p>${ech(resume(e))}</p><button type="button" class="bt plein" data-e="relier">Me connecter</button></div><div><h3>Sur cet appareil</h3><p>${ech(resume(P.E))}<br>Il sera effacé si tu te connectes.</p><button type="button" class="bt" data-e="fermer">Garder celui d’ici</button></div></div>`; if (!d.open) d.showModal(); d.scrollTop = 0;
     } catch { encore(); }
   }
   // Un autre onglet du même navigateur s'est déconnecté, ou a changé de compte : celui-ci arrête d'écrire et repart de ce qui est enregistré.
