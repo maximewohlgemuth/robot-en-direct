@@ -15,10 +15,13 @@ const Coffre = (() => {
   const desceller = async (K, genre, s) => { const a = d64(s), c = new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: a.subarray(0, 12), additionalData: T.encode(K.id + genre) }, K.k, a.subarray(12))); return JSON.parse(D.decode(await presser(c, new DecompressionStream('deflate-raw'), OUVERT))); };
   // Clé du client, chiffrée pour le serveur seul.
   const RSA = { name: 'RSA-OAEP', hash: 'SHA-256' }, envelopper = async K => b64(new Uint8Array(await S.encrypt(RSA, await S.importKey('spki', d64(R.pub), RSA, false, ['encrypt']), K.o))), developper = async (s, prive) => { const o = new Uint8Array(await S.decrypt(RSA, prive, d64(s))); if (o.length !== 32) throw Error('clé'); return ouvrirCle(o); }, clePrivee = s => S.importKey('pkcs8', d64(s), RSA, false, ['decrypt']);
+  // Un compte : le nom et le mot de passe donnent toujours la même clé, calculée sur l'appareil. Elle ouvre une fiche qui contient le code du portefeuille.
+  // Le calcul est volontairement lent (un million de tours), pour décourager celui qui essaierait des mots de passe à la chaîne.
+  const deriver = async (nom, mdp) => new Uint8Array(await S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: T.encode('robot-en-direct/compte/' + nom.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ')), iterations: 1e6 }, await S.importKey('raw', T.encode(mdp.normalize('NFC')), 'PBKDF2', false, ['deriveBits']), 256));
   // Un message : la clé chiffrée pour le serveur, un point, le portefeuille chiffré.
   const plier = async (K, o) => `${K.env ??= await envelopper(K)}.${await sceller(K, 'etat', o)}`, lireMessage = s => { const m = /^([\w-]{342})\.([\w-]+)$/.exec(s); return m ? { k: m[1], s: m[2] } : null; };
   // Dernière version lisible et plus récente que `apres`. Les messages d'un inconnu ne passent pas le déchiffrement.
   const derniere = async (K, l, apres = 0) => { let v = null; for (const e of l) { const m = lireMessage(e.content); if (!m) continue; try { const o = await desceller(K, 'etat', m.s); if (Number.isSafeInteger(o.n) && o.n > (v?.o.n ?? apres)) v = { o, s: m.s }; } catch { } } return v; };
-  return { R, b64, d64, code, decode, ouvrirCle, sceller, desceller, envelopper, developper, clePrivee, plier, lireMessage, derniere };
+  return { R, b64, d64, deriver, code, decode, ouvrirCle, sceller, desceller, envelopper, developper, clePrivee, plier, lireMessage, derniere };
 })();
 if (typeof module !== 'undefined') module.exports = Coffre;
