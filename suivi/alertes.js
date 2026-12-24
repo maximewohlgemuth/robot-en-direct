@@ -6,10 +6,11 @@ const fs = require('fs'), path = require('path'), { NOM } = require('./marches.j
 const SUJET = { robot: 'robot-en-direct-m7k2', championnat: 'championnat-robots-m7k2' }, SEC = process.argv.includes('--sec'), H = 36e5;
 const fr = (v, n = 2) => Math.abs(v).toLocaleString('fr-FR', { minimumFractionDigits: n, maximumFractionDigits: n }), sg = (v, n = 2) => (+v.toFixed(n) > 0 ? '+' : +v.toFixed(n) < 0 ? '−' : '') + fr(v, n), px = v => v.toLocaleString('fr-FR', { minimumSignificantDigits: 5, maximumSignificantDigits: v >= 1e4 ? 7 : 5 }), appel = (u, o) => fetch(u, { signal: AbortSignal.timeout(15000), ...o });
 // Rien n'est gardé ici : on relit les messages des 12 dernières heures pour ne jamais envoyer deux fois le même.
-async function envoyer(sujet, l) {
-  if (!l.length) return console.log('Rien à envoyer'); let deja = [];
-  if (!SEC) { const r = await appel(`https://ntfy.sh/${sujet}/json?poll=1&since=12h`); if (!r.ok) throw Error('lecture ' + r.status); deja = (await r.text()).split('\n').filter(Boolean).map(x => JSON.parse(x)); }
-  for (const { title, message, unique, priority = 3, tags } of l) { if (deja.some(d => d.title === title && (unique || d.message === message))) continue; const corps = { topic: sujet, title, message, priority, tags }; if (SEC) { console.log(JSON.stringify(corps)); continue; } const r = await appel('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(corps) }); if (!r.ok) throw Error('envoi ' + r.status); console.log('Envoyé : ' + title); }
+const BASE = process.env.NTFY || 'https://ntfy.sh'; // muet : rien dans le journal public, pour les portefeuilles
+async function envoyer(sujet, l, muet = false) {
+  const dit = muet ? () => {} : s => console.log(s); if (!l.length) return dit('Rien à envoyer'); let deja = [];
+  if (!SEC) { const r = await appel(`${BASE}/${sujet}/json?poll=1&since=12h`); if (!r.ok) throw Error('lecture ' + r.status); deja = (await r.text()).split('\n').filter(Boolean).map(x => JSON.parse(x)); }
+  for (const { title, message, unique, priority = 3, tags, click } of l) { if (deja.some(d => d.title === title && (unique || d.message === message))) continue; const corps = { topic: sujet, title, message, priority, tags, ...(click ? { click } : {}) }; if (SEC) { console.log(JSON.stringify(corps)); continue; } const r = await appel(BASE + '/', { method: 'POST', body: JSON.stringify(corps) }); if (!r.ok) throw Error('envoi ' + r.status); dit('Envoyé : ' + title); }
 }
 function robot(E, t = Date.now()) {
   const l = [], neuf = x => t - x < 6 * H, r = E.regles, entrees = [...E.trades, ...E.ouverts].filter(z => neuf(z.te)), sorties = E.trades.filter(z => neuf(z.ts)); // un même trade donne toujours exactement le même message
@@ -24,5 +25,5 @@ function championnat(E, t = Date.now()) {
   if (h >= 18 && h < 22 && E.robots.some(r => r.n)) { const p = rang.findIndex(r => r.id === 'hasard') + 1; l.push({ tags: ['trophy'], unique: true, title: `Classement du ${new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`, message: rang.slice(0, 3).map((r, i) => `${i + 1}. ${nom(r.id)} : ${sg(r.v, 0)} €`).join('\n') + `\nLe hasard est ${p}${p === 1 ? 'er' : 'e'} sur ${rang.length}.` }); }
   return l;
 }
-module.exports = { robot, championnat, SUJET };
+module.exports = { robot, championnat, envoyer, SUJET };
 if (require.main === module) (async () => { const q = process.argv[2]; if (q === 'robot') return envoyer(SUJET.robot, robot(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'talent', 'essai.json'), 'utf8')))); if (q === 'championnat') { const s = fs.readFileSync(process.argv[3], 'utf8'); return envoyer(SUJET.championnat, championnat(JSON.parse(s.replace('window.CHAMPIONNAT = ', '').replace(/;\s*$/, '')))); } throw Error('usage : robot ou championnat'); })().catch(e => console.log('Notifications non envoyées (' + e.message + '), le prochain passage réessaiera.')); // un souci de notification ne doit jamais bloquer le robot

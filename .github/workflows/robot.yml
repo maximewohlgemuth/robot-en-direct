@@ -1,7 +1,7 @@
 name: Robot en argent fictif
 on:
   schedule:
-    - cron: '17 * * * *' # toutes les heures ; entre deux passages, la page suit les prix toute seule
+    - cron: '8,23,38,53 * * * *' # GitHub en saute souvent, d'où quatre essais par heure ; entre deux passages, la page suit les prix toute seule
   workflow_dispatch:
   push:
     branches: [main]
@@ -54,6 +54,17 @@ jobs:
           git add talent/championnat
           git diff --cached --quiet || { git commit -m "Championnat"; git push; }
           node suivi/alertes.js championnat _site/suivi/championnat-etat.js
+      - name: Portefeuilles en ligne
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          TZ: Europe/Paris
+          COMPTES_CLE: ${{ secrets.COMPTES_CLE }}
+        run: |
+          SITE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" node suivi/comptes.js _site/suivi
+          [ -d talent/comptes ] || exit 0
+          git add talent/comptes
+          git diff --cached --quiet || { git commit -q -m "Portefeuilles"; git push -q; }
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
